@@ -1,4 +1,4 @@
-"""Offline CLICK ladder tools for Linux and macOS."""
+"""ClickBench offline CLICK ladder tools for Linux and macOS."""
 import argparse
 import json
 import math
@@ -100,7 +100,7 @@ def main(argv=None):
         elif args.command == "scan":
             scan(args.file, args.set, args.watch, args.scans, args.dt)
     except (OSError, ValueError, lc.LaddercodecError, Warning, ImportError) as exc:
-        print(f"click-native: {exc}", file=sys.stderr)
+        print(f"click-bench: {exc}", file=sys.stderr)
         return 1
     return 0
 

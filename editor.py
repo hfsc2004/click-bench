@@ -37,7 +37,11 @@ def save_copy(path, content):
 class Editor:
     def __init__(self, root):
         self.root = root
-        root.title("CLICK ladder editor")
+        root.title("ClickBench")
+        logo_path = Path(__file__).with_name("logo.png")
+        if logo_path.is_file():
+            logo = tk.PhotoImage(master=root, file=str(logo_path))
+            root.iconphoto(True, logo.subsample(13))
         root.geometry("1050x590")
         bar = ttk.Frame(root, padding=8)
         bar.pack(fill="x")
@@ -106,7 +110,7 @@ class Editor:
                 self.errors[i] = str(exc)
         self.selector["values"] = [f"{s.program.prog_idx} · {s.program.name}" for s in drawing.scopes]
         self.selector.current(0)
-        self.root.title(f"{title} — CLICK ladder editor")
+        self.root.title(f"{title} — ClickBench")
         self.show()
 
     def show(self, select=None):

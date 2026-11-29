@@ -9,7 +9,7 @@ import unittest
 import laddercodec as lc
 from pyrung import PLC
 
-from click_native import main
+from click_bench import main
 from compare import compare_files
 from project import Drawing, ProjectError, Scope, csv_matrix, csv_text, project_sections, python_model, read_drawing, script_sections
 
