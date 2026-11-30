@@ -1,6 +1,6 @@
 # ClickBench
 
-Current version **0.1.0**.
+Current version **0.1.1**.
 
 <img src="logo.png" alt="ClickBench logo" width="180">
 
@@ -61,4 +61,4 @@ ClickBench uses laddercodec for ladder decoding and CSV and pyrung for simulatio
 
 The release version is defined in `version.py` and displayed in the editor title and by `./click --version`. Keep the version in this README synchronized with that file.
 
-Increment the patch version for each merged change, starting with `0.1.1`. Use a minor increment for a planned feature release and a major increment for a stable release with breaking changes.
+Increment the patch version for each merged change. Use a minor increment for a planned feature release and a major increment for a stable release with breaking changes.
