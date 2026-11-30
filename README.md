@@ -18,13 +18,15 @@ python3 -m venv .venv
 ./click editor
 ```
 
+After installing the dependencies, Linux desktop users can double-click **ClickBench.desktop** in the project folder to open the editor. If the file manager asks, choose **Allow Launching** or **Trust and Launch**. If a ZIP download loses executable permissions, enable **Allow executing file as program** in the file properties for both `ClickBench.desktop` and `click`. Keep the launcher beside `click` so it can find this installation.
+
 To explore a working example, open the included AutomationDirect motor-latching project.
 
 ```sh
 ./click editor examples/EP-MISC-021.ckp
 ```
 
-Select a program and double-click a ladder cell to edit it. **Save ladder CSV** exports the selected program's ladder. **Export model** generates a Python simulation model for supported main programs and called routines. ClickBench opens the original project read-only.
+The **Ladder** tab shows the selected program as numbered rungs with contacts, branches, coils, and instruction boxes. Double-click a symbol to edit its cell. Use the **Cells** tab to edit wiring, add rungs, or read full rung comments. **Save ladder CSV** exports the selected program's ladder. **Export model** generates a Python simulation model for supported main programs and called routines. ClickBench opens the original project read-only.
 
 ## Command line
 
@@ -42,7 +44,6 @@ The comparison command accepts two `.ckp` projects or two standalone SCR ladder 
 
 ## Compatibility and roadmap
 
-- The editor displays ladder logic in a cell grid. Graphical rung editing is planned.
 - CSV export preserves one program's contacts, wiring, instructions, and rung comments. Keep the original `.ckp` for hardware configuration, I/O mappings, nicknames, and retentive values.
 - Simulation supports a subset of CLICK instructions, including common coils, timers, counters, math, copy operations, and called routines. Decoder warnings identify partially supported ladder sections.
 - Full project writing, CPU compilation, USB project transfer, and live monitoring are future work. Complete CLICK 4.00 project coverage is still being evaluated.

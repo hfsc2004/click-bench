@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ClickBench
+Comment=Open the offline ladder editor
+Exec=python3 -c "from pathlib import Path; import os, sys; launcher = Path(sys.argv[1]).resolve().with_name('click'); os.execl(launcher, str(launcher), 'editor')" %k
+Icon=applications-engineering
+Terminal=false
+Categories=Development;
