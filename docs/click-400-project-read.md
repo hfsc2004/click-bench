@@ -34,4 +34,20 @@ The two layers expose different parameter lists under the same export name. The 
 
 The most informative trace would start before a normal USB connection and end after **Read Project from PLC** completes and the resulting project is saved. Record the CPU model, CLICK software version and saved project size. A successful trace can establish the USB-specific mode, actual serial framing and the sequence of chunk requests. Compare the reconstructed data with the saved file to identify what the Windows software assembles locally. Keep original captures private if they contain credentials or project data.
 
-A narrower offline follow-up is to trace the two service call sites back to their offset progression and destination writes. That can explain how the service assembles a backup before hardware is available.
+## How the service assembles the returned data
+
+The five-argument service operation accepts a list of items. It first probes the items, then streams each item into its own workspace file. A successful item ends with a Windows file copy to the path supplied by the caller. This establishes a file handoff. Whether any particular destination is the final user-visible CKP still depends on what the caller requested.
+
+| Service.dll RVA | Evidence |
+| --- | --- |
+| 0x157f1–0x15817 | Calls the projectEx workspace creation routine with the wide string `CPR_`. The import name identifies `Workspace::CreateWorkspace`. |
+| 0x158d9–0x159f4 | The probe loop advances through caller records in 522-byte strides. It reads two big-endian 32-bit values from bytes 8–11 and 12–15 of a successful 16-byte probe. It retains the pair for the item. The individual field meanings have not been established. |
+| 0x15be0–0x15c77 | For each item, the service converts its one-byte selector to decimal text using `_itow_s`, passes that text to `Workspace::MakeFilePath`, and opens the resulting path through an MFC import. The selector comes from offset 520 of the caller record. |
+| 0x15c7f–0x15cce | The two retained values are added to obtain the extent for this item. The data pass starts again at offset zero, including the prefix previously probed. A zero extent skips the chunk loop. |
+| 0x15cc0–0x15d28 | Each chunk requests the smaller of 200 bytes and the remaining extent. The service checks success and the returned count before passing the buffer and requested count to the same MFC file object. It advances the offset by the requested count. A short return branches to error handling. |
+| 0x15e0d–0x15e84 | A callback receives a progress record after a chunk. The loop continues while the updated offset is below the extent. |
+| 0x15f17–0x15f7f | The service finishes the workspace file, checks the success flag, then calls the imported `CopyFileW` with the workspace path as source and the current caller record as destination path. Only after a successful copy does it advance to the next item. |
+
+For example, an extent of 450 bytes predicts three data reads at offsets 0, 200 and 400, with lengths 200, 200 and 50. This is an arithmetic check on the disassembly, not a recorded transfer.
+
+For a future capture, retain the item boundaries when comparing the data to files. The 16-byte probes precede the data pass. Concatenating every successful reply would count those probes twice. To establish how this becomes a saved CKP, the next offline target is the caller that fills the list of destination paths and processes the completed files.
