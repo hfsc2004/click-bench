@@ -1,5 +1,6 @@
 """Native offline editor for the canonical ladder CSV representation."""
 import os
+from version import __version__
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 import tkinter as tk
@@ -38,7 +39,7 @@ def save_copy(path, content):
 class Editor:
     def __init__(self, root):
         self.root = root
-        root.title("ClickBench")
+        root.title(f"ClickBench {__version__}")
         logo_path = Path(__file__).with_name("logo.png")
         if logo_path.is_file():
             logo = tk.PhotoImage(master=root, file=str(logo_path))
@@ -121,7 +122,7 @@ class Editor:
                 self.errors[i] = str(exc)
         self.selector["values"] = [f"{s.program.prog_idx} · {s.program.name}" for s in drawing.scopes]
         self.selector.current(0)
-        self.root.title(f"{title} — ClickBench")
+        self.root.title(f"{title} — ClickBench {__version__}")
         self.show()
         self.diagram.canvas.xview_moveto(0)
         self.diagram.canvas.yview_moveto(0)
