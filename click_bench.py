@@ -1,5 +1,6 @@
 """ClickBench offline CLICK ladder tools for Linux and macOS."""
 import argparse
+from version import __version__
 import json
 import math
 from pathlib import Path
@@ -57,6 +58,7 @@ def scan(path, settings, watches, count, dt):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"ClickBench {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     gui = commands.add_parser("editor", help="open the native offline rung editor")
     gui.add_argument("file", type=Path, nargs="?")
