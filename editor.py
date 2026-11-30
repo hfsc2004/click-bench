@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 import laddercodec as lc
+from ladder_view import LadderView
 from project import Drawing, ProjectError, Scope, csv_matrix, csv_text, python_model, read_drawing
 
 # Show the instruction alongside the contacts, even when the rung has long runs of wire.
@@ -48,13 +49,22 @@ class Editor:
         for label, action in [("New", self.new), ("Open…", self.open),
                               ("Add rung", self.add), ("Delete row", self.remove),
                               ("Save ladder CSV…", self.save), ("Export model…", self.model)]:
-            ttk.Button(bar, text=label, command=action).pack(side="left", padx=2)
+            button = ttk.Button(bar, text=label, command=action)
+            button.pack(side="left", padx=2)
+            if action == self.add:
+                self.add_button = button
+            if action == self.remove:
+                self.remove_button = button
         self.selector = ttk.Combobox(bar, state="readonly", width=27)
         self.selector.pack(side="right", padx=4)
         self.selector.bind("<<ComboboxSelected>>", lambda _: self.show())
 
-        pane = ttk.Frame(root, padding=(8, 0))
-        pane.pack(expand=True, fill="both")
+        self.tabs = ttk.Notebook(root)
+        self.tabs.pack(expand=True, fill="both", padx=8)
+        self.diagram = LadderView(self.tabs, self.edit_cell)
+        self.tabs.add(self.diagram, text="Ladder")
+        pane = ttk.Frame(self.tabs)
+        self.tabs.add(pane, text="Cells")
         self.table = ttk.Treeview(pane, columns=lc.CSV_HEADER, displaycolumns=[
             lc.CSV_HEADER[i] for i in DISPLAY_ORDER], show="headings", selectmode="browse")
         for i, label in enumerate(lc.CSV_HEADER):
@@ -73,6 +83,7 @@ class Editor:
         self.status = tk.StringVar()
         ttk.Label(root, textvariable=self.status, padding=8, wraplength=1000).pack(fill="x")
         self.dirty = set()
+        self.tabs.bind("<<NotebookTabChanged>>", lambda _: self.update_controls())
         self.new()
         root.protocol("WM_DELETE_WINDOW", lambda: root.destroy() if self.discard() else None)
 
@@ -112,6 +123,8 @@ class Editor:
         self.selector.current(0)
         self.root.title(f"{title} — ClickBench")
         self.show()
+        self.diagram.canvas.xview_moveto(0)
+        self.diagram.canvas.yview_moveto(0)
 
     def show(self, select=None):
         index = self.selector.current()
@@ -121,7 +134,17 @@ class Editor:
         if select is not None and self.table.exists(str(select)):
             self.table.selection_set(str(select))
             self.table.see(str(select))
+        self.diagram.render(self.rows.get(index, []))
+        self.update_controls()
+
+    def update_controls(self):
+        index = self.selector.current()
+        cells = self.tabs.index("current") == 1
+        for button in (self.add_button, self.remove_button):
+            button.state(["!disabled"] if cells and index in self.rows else ["disabled"])
         hint = "Double-click a cell to edit. R starts a rung. A blank marker continues it. # marks a comment."
+        if not cells:
+            hint = "Double-click a symbol to edit. Use Cells to add rungs and change wiring."
         self.status.set(self.errors.get(index) or
                         (("Unsaved edits. " if index in self.dirty else "") + hint))
 
@@ -162,6 +185,9 @@ class Editor:
             return
         idx = int(item)
         col = DISPLAY_ORDER[int(self.table.identify_column(event.x)[1:]) - 1]
+        self.edit_cell(idx, col)
+
+    def edit_cell(self, idx, col):
         row = self.current()[idx]
         if row[0] == "#" and col > 1:
             return
