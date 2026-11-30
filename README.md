@@ -18,6 +18,8 @@ python3 -m venv .venv
 ./click editor
 ```
 
+After installing the dependencies, Linux desktop users can double-click **ClickBench.desktop** in the project folder to open the editor. If the file manager asks, choose **Allow Launching** or **Trust and Launch**. If a ZIP download loses executable permissions, enable **Allow executing file as program** in the file properties for both `ClickBench.desktop` and `click`. Keep the launcher beside `click` so it can find this installation.
+
 To explore a working example, open the included AutomationDirect motor-latching project.
 
 ```sh
