@@ -51,3 +51,24 @@ The five-argument service operation accepts a list of items. It first probes the
 For example, an extent of 450 bytes predicts three data reads at offsets 0, 200 and 400, with lengths 200, 200 and 50. This is an arithmetic check on the disassembly, not a recorded transfer.
 
 For a future capture, retain the item boundaries when comparing the data to files. The 16-byte probes precede the data pass. Concatenating every successful reply would count those probes twice. To establish how this becomes a saved CKP, the next offline target is the caller that fills the list of destination paths and processes the completed files.
+
+## Saved CKP section writers
+
+CLICK.exe contains writers for the same six section tags used by the example project. Each routine below loads the two halves of its eight-byte tag into a local header and passes the buffer and a length of 64 bytes to the file object. RVAs refer to the executable identified above.
+
+| Section tag | Header construction RVA | Offset in EP-MISC-021.ckp (decimal) | Length (bytes) |
+| --- | --- | ---: | ---: |
+| SC-PRJ | 0x15a25f | 52 | 164 |
+| SC-INI | 0x162a8b | 216 | 1394 |
+| SC-NICK | 0x166ed3 | 1610 | 3833 |
+| SC-DVIEW | 0x16ac1a | 5443 | 1158 |
+| SC-SCR | 0x1ab6da | 6601 | 4251 |
+| SC-CMORE | 0x162d04 | 10852 | 2304 |
+
+At RVA 0x16fb86 the editor takes the end position before writing a section. In this loop, index 0 dispatches to the project writer, 1 to initialization and 3 to data views. At 0x16fbeb it subtracts the saved position from the new end to compute the length. At 0x16fc03–0x16fc49 it seeks back to the directory, writes the four-byte start and four-byte length, and advances to the next entry. A zero length produces a zero start. Other call sites handle nicknames and C-more.
+
+The bundled example has a 52-byte directory and six contiguous sections ending at byte offset 13156. In every section, bytes 8–15 are identical. Applying the service probe arithmetic there gives 2561 for all six, which disagrees with every directory length. This rules out applying the transfer size rule directly to these saved section headers. The example and the serializer do not establish which transferred item supplies a given section. CLICK.exe also constructs a path ending in `scp.ckp` at RVA 0x1edda0 and references `PLC\Project\scp.bin.zip` at 0x179f6f and 0x19d0fa. Their relationship to the service destination list is still open.
+
+## Windows serial output
+
+CommEx opens the formatted port name through CreateFileW at RVA 0x13146. The serial connection branch retrieves and updates the Windows port settings at 0x6e50 and 0x6ead. The CModbusComm method table installed at 0x6c41 resolves the send call at 0x779d to RVA 0xfe90. That routine selects between framing paths at 0xff6d and reaches WriteFile at 0x103a6. This places another framing step between the internal project request and the COM port. The kernel log from the workstation shows the C2 connection enumerating as a CDC ACM serial device. Identifying the frame used by the connected CPU still requires evidence of the active session settings and bytes.
